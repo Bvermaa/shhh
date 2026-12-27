@@ -1,0 +1,363 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ivory: #FFF9F0;
+  --color-ivory-deep: #FAF1E3;
+  --color-parchment: #FBF4E8;
+  --color-rose: #E8BFC1;
+  --color-rose-deep: #C98E92;
+  --color-peach: #F4D6C2;
+  --color-peach-deep: #DFA988;
+  --color-sage: #A8B5A0;
+  --color-sage-deep: #7B8D72;
+  --color-lavender: #D8CDE8;
+  --color-lavender-deep: #A795C2;
+  --color-brown: #806B5A;
+  --color-brown-dark: #544336;
+  --color-ink: #4A392C;
+
+  --font-display: "Playfair Display", Georgia, serif;
+  --font-letter-heading: "Cormorant Garamond", Georgia, serif;
+  --font-hand: "Caveat", cursive;
+  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #FFF9F0;
+    color: #5C4B3E;
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+  }
+
+  body {
+    overflow-x: hidden;
+    background-color: #FFF9F0;
+    background-image:
+      radial-gradient(circle at 12% 18%, rgba(244, 214, 194, 0.28) 0%, transparent 45%),
+      radial-gradient(circle at 88% 12%, rgba(216, 205, 232, 0.22) 0%, transparent 42%),
+      radial-gradient(circle at 75% 70%, rgba(168, 181, 160, 0.14) 0%, transparent 48%),
+      radial-gradient(circle at 20% 82%, rgba(232, 191, 193, 0.2) 0%, transparent 45%);
+    background-attachment: fixed;
+  }
+}
+
+/* Subtle handmade paper grain overlay */
+.paper-grain {
+  position: relative;
+}
+.paper-grain::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.35;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.08'/%3E%3C/svg%3E");
+  mix-blend-mode: multiply;
+  border-radius: inherit;
+}
+
+/* Vintage deckle / slightly imperfect letter paper */
+.letter-paper {
+  background-color: #FCF6EA;
+  background-image:
+    linear-gradient(180deg, rgba(255, 251, 243, 0.85) 0%, rgba(248, 237, 218, 0.65) 100%),
+    repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 39px,
+      rgba(128, 107, 90, 0.055) 40px
+    );
+  box-shadow:
+    0 24px 60px -18px rgba(84, 67, 54, 0.18),
+    0 4px 16px -4px rgba(84, 67, 54, 0.09),
+    inset 0 0 42px rgba(212, 185, 152, 0.22),
+    inset 0 0 0 1px rgba(128, 107, 90, 0.12);
+  border-radius: 3px 6px 4px 5px / 5px 3px 6px 4px;
+}
+
+/* Soft journal card */
+.journal-page {
+  background: linear-gradient(165deg, #FFFCF7 0%, #FDF5E8 100%);
+  box-shadow:
+    0 18px 45px -20px rgba(84, 67, 54, 0.16),
+    0 2px 10px -2px rgba(84, 67, 54, 0.06),
+    inset 0 0 0 1px rgba(128, 107, 90, 0.11);
+  border-radius: 6px 14px 10px 12px / 10px 8px 14px 8px;
+}
+
+/* Washi tape strip */
+.washi-tape {
+  background: linear-gradient(90deg, rgba(232, 191, 193, 0.72), rgba(244, 214, 194, 0.66));
+  box-shadow: 0 2px 6px rgba(84, 67, 54, 0.08);
+  clip-path: polygon(2% 0%, 98% 2%, 100% 94%, 97% 100%, 3% 98%, 0% 6%);
+  backdrop-filter: blur(1px);
+}
+
+.washi-tape-sage {
+  background: linear-gradient(90deg, rgba(168, 181, 160, 0.65), rgba(189, 200, 181, 0.58));
+}
+
+.washi-tape-lavender {
+  background: linear-gradient(90deg, rgba(216, 205, 232, 0.72), rgba(232, 191, 193, 0.52));
+}
+
+.washi-tape-peach {
+  background: linear-gradient(90deg, rgba(244, 214, 194, 0.75), rgba(248, 228, 210, 0.68));
+}
+
+/* Postage stamp perforated edge */
+.postage-stamp {
+  background-color: #FFFBF4;
+  background-image: radial-gradient(circle at 0 50%, transparent 3.5px, #FFFBF4 3.6px);
+  box-shadow:
+    0 2px 8px rgba(84, 67, 54, 0.14),
+    0 0 0 1px rgba(128, 107, 90, 0.18);
+  outline: 2px dashed rgba(255, 249, 240, 0.9);
+  outline-offset: -3px;
+}
+
+/* Sticky note shadows */
+.sticky-note {
+  box-shadow:
+    0 10px 24px -10px rgba(84, 67, 54, 0.18),
+    0 3px 8px -2px rgba(84, 67, 54, 0.08),
+    inset 0 -10px 20px rgba(255, 255, 255, 0.25);
+  border-radius: 3px 4px 14px 4px / 4px 3px 10px 6px;
+}
+
+/* Handwritten ink cursor blink */
+@keyframes inkBlink {
+  0%, 45% { opacity: 1; }
+  55%, 100% { opacity: 0.18; }
+}
+.ink-cursor {
+  display: inline-block;
+  width: 2px;
+  height: 1.05em;
+  background-color: #6B4F3A;
+  border-radius: 2px;
+  margin-left: 2px;
+  vertical-align: -0.14em;
+  animation: inkBlink 0.9s ease-in-out infinite;
+  box-shadow: 0 0 4px rgba(107, 79, 58, 0.25);
+}
+
+/* Gentle floating motion for background accents */
+@keyframes softFloat {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-9px) rotate(4deg); }
+}
+.animate-soft-float {
+  animation: softFloat 6.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-soft-float,
+  .ink-cursor {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Soft edge mask for seamless watercolor illustrations */
+.watercolor-mask {
+  -webkit-mask-image: radial-gradient(ellipse 92% 90% at 50% 50%, #000 62%, transparent 100%);
+  mask-image: radial-gradient(ellipse 92% 90% at 50% 50%, #000 62%, transparent 100%);
+}
+.watercolor-mask-soft {
+  -webkit-mask-image: radial-gradient(ellipse 95% 92% at 50% 50%, #000 70%, transparent 100%);
+  mask-image: radial-gradient(ellipse 95% 92% at 50% 50%, #000 70%, transparent 100%);
+}
+
+/* Glass jar specular reflection */
+.glass-jar {
+  background: linear-gradient(
+    115deg,
+    rgba(255, 255, 255, 0.58) 0%,
+    rgba(255, 251, 245, 0.22) 26%,
+    rgba(244, 214, 194, 0.1) 52%,
+    rgba(255, 255, 255, 0.38) 82%,
+    rgba(216, 205, 232, 0.2) 100%
+  );
+  box-shadow:
+    inset 6px 0 18px rgba(255, 255, 255, 0.72),
+    inset -8px 0 22px rgba(128, 107, 90, 0.09),
+    inset 0 -10px 24px rgba(128, 107, 90, 0.08),
+    0 22px 46px -18px rgba(84, 67, 54, 0.18);
+  border: 1.5px solid rgba(128, 107, 90, 0.2);
+}
+
+/* Button gentle tactile press */
+.sunshine-btn {
+  background: linear-gradient(135deg, #E8BFC1 0%, #F4D6C2 100%);
+  color: #4A392C;
+  box-shadow:
+    0 10px 26px -10px rgba(168, 107, 102, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  border: 1px solid rgba(128, 107, 90, 0.14);
+}
+.sunshine-btn:hover {
+  box-shadow:
+    0 14px 32px -10px rgba(168, 107, 102, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
+.soft-pill-btn {
+  background: rgba(255, 250, 242, 0.9);
+  color: #5C4B3E;
+  border: 1px solid rgba(128, 107, 90, 0.2);
+  box-shadow: 0 4px 14px -6px rgba(84, 67, 54, 0.15);
+}
+.soft-pill-btn:hover {
+  background: #FFF9F0;
+  border-color: rgba(128, 107, 90, 0.34);
+}
+
+/* Subtle serif flourish divider */
+.flourish-line {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(128, 107, 90, 0.32), transparent);
+}
+
+/* Hide scrollbars cleanly for floating mobile chapter pill */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Safe-area helpers for notched iOS & Android screens */
+.safe-top-right {
+  top: max(1rem, env(safe-area-inset-top));
+  right: max(1rem, env(safe-area-inset-right));
+}
+.safe-bottom-bar {
+  bottom: max(1rem, calc(env(safe-area-inset-bottom) + 0.35rem));
+}
+
+/* =====================================================================
+   Responsive Media Queries for iOS (Safari) & Android (Chrome) Devices
+   ===================================================================== */
+
+/* Mobile base polish: prevent tap flashes & Safari fixed-bg zoom glitch */
+html,
+body {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+@media (max-width: 768px) {
+  body {
+    /* iOS Safari has well-known jitter/zoom bugs with background-attachment: fixed */
+    background-attachment: scroll;
+  }
+
+  .letter-paper {
+    box-shadow:
+      0 14px 34px -14px rgba(84, 67, 54, 0.16),
+      0 2px 10px -2px rgba(84, 67, 54, 0.08),
+      inset 0 0 28px rgba(212, 185, 152, 0.2),
+      inset 0 0 0 1px rgba(128, 107, 90, 0.12);
+  }
+}
+
+/* ASCII art responsive typography (68 columns wide) */
+.ascii-art-pre {
+  font-size: 9px;
+  line-height: 1.08;
+  letter-spacing: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+}
+
+/* Standard Android & iPhone viewports (<= 640px) */
+@media (max-width: 640px) {
+  .letter-text-flow {
+    font-size: 20.5px;
+    line-height: 1.56;
+  }
+
+  .ascii-art-pre {
+    font-size: 5.5px;
+    line-height: 1.06;
+  }
+
+  /* Comfortable thumb-sized tap targets */
+  .sunshine-btn {
+    min-height: 46px;
+  }
+
+  .soft-pill-btn {
+    min-height: 40px;
+  }
+
+  /* Prevent unwanted sticky-hover effects on touch devices */
+  .sunshine-btn:active {
+    transform: scale(0.97);
+  }
+}
+
+/* Compact phones (iPhone SE, small Androids <= 390px) */
+@media (max-width: 390px) {
+  .letter-text-flow {
+    font-size: 19px;
+    line-height: 1.54;
+  }
+
+  .letter-paper {
+    padding-left: 1.15rem;
+    padding-right: 1.15rem;
+  }
+
+  .ascii-art-pre {
+    font-size: 4.9px;
+    line-height: 1.05;
+  }
+}
+
+/* Ultra-narrow screens (<= 340px) */
+@media (max-width: 340px) {
+  .ascii-art-pre {
+    font-size: 4.2px;
+    line-height: 1.05;
+  }
+}
+
+/* Tablets (iPad & Android tablets: 641px - 1024px) */
+@media (min-width: 641px) and (max-width: 1024px) {
+  .letter-text-flow {
+    font-size: 24px;
+    line-height: 1.58;
+  }
+
+  .ascii-art-pre {
+    font-size: 7.8px;
+    line-height: 1.08;
+  }
+}
+
+/* Touch devices without hover pointer */
+@media (hover: none) and (pointer: coarse) {
+  button,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+}
+
+/* Dynamic viewport height support so mobile browser chrome never cuts content */
+@supports (height: 100dvh) {
+  .min-h-screen-safe {
+    min-height: 100dvh;
+  }
+}
+@supports not (height: 100dvh) {
+  .min-h-screen-safe {
+    min-height: 100vh;
+  }
+}
