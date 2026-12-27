@@ -15,9 +15,22 @@ import MusicPlayer from './components/MusicPlayer';
 import { AmbientPetals } from './components/FloatingPetals';
 import { WatercolorFilterDefs } from './components/BotanicalElements';
 
+const TRACKED_SECTIONS = [
+  'opening-letter',
+  'creativity',
+  'noticing',
+  'happiness-jar',
+  'garden',
+  'rest',
+  'finale',
+  'portrait',
+];
+
 export default function App() {
   const [hasEntered, setHasEntered] = useState(false);
   const [shouldPlayMusic, setShouldPlayMusic] = useState(false);
+  const [activeSection, setActiveSection] = useState('opening-letter');
+
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
     stiffness: 120,
@@ -31,6 +44,27 @@ export default function App() {
       document.body.style.overflow = '';
     };
   }, [hasEntered]);
+
+  // Track the active section so the song tempo & chapter nav respond to the moment
+  useEffect(() => {
+    const els = TRACKED_SECTIONS.map((id) => document.getElementById(id)).filter(Boolean);
+    if (els.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]) {
+          setActiveSection(visible[0].target.id);
+        }
+      },
+      { rootMargin: '-25% 0px -45% 0px', threshold: [0.1, 0.35, 0.6] }
+    );
+
+    els.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
 
   const handleEnter = () => {
     setHasEntered(true);
@@ -60,8 +94,8 @@ export default function App() {
         )}
       </AnimatePresence>
 
-      {/* Cozy vinyl music player ("blue" by yung kai) — starts synchronously on Enter */}
-      <MusicPlayer autoPlay={shouldPlayMusic} />
+      {/* Cozy vinyl music player ("Chaar Kadam") — adapts tempo to the active section */}
+      <MusicPlayer autoPlay={shouldPlayMusic} activeSection={activeSection} />
 
       {/* Subtle scroll progress hairline */}
       {hasEntered && (
@@ -75,7 +109,7 @@ export default function App() {
         />
       )}
 
-      {/* Concise, heartfelt digital gift journey (no repetitive filler) */}
+      {/* Concise, heartfelt digital gift journey */}
       <motion.main
         initial={{ opacity: 0 }}
         animate={{ opacity: hasEntered ? 1 : 0 }}

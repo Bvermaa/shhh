@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { motion } from 'framer-motion';
-import { Music2, X, ExternalLink, Minimize2 } from 'lucide-react';
+import { Music2, X, ExternalLink, Minimize2, Gauge } from 'lucide-react';
 
 const SONG = {
   title: 'Chaar Kadam',
@@ -10,22 +10,78 @@ const SONG = {
 };
 
 /**
- * Cozy vintage floating mini-player for "blue" by yung kai.
- * Starts automatically once `autoPlay` becomes true (triggered by tapping the
- * WelcomeGate button so iOS Safari & Android Chrome treat it as a user gesture).
- * Keeps the iframe mounted after activation so music plays seamlessly while scrolling.
+ * Maps each section of the website to the musical tempo that fits the moment:
+ *   - Tender reading / quiet rest / sketching portrait -> 0.75x (soft & dreamy)
+ *   - Playful / creative / blooming middle sections    -> 1x (original warmth)
+ * Note: YouTube's embed API reliably supports 0.75x, 1x, and 1.25x without distorting audio.
  */
-export default function MusicPlayer({ autoPlay = false }) {
+const SECTION_TEMPO = {
+  'opening-letter': { rate: 0.75, mood: 'soft & slow' },
+  creativity: { rate: 1, mood: 'warm & bright' },
+  noticing: { rate: 1, mood: 'original pace' },
+  'happiness-jar': { rate: 1, mood: 'light & playful' },
+  garden: { rate: 1, mood: 'in bloom' },
+  rest: { rate: 0.75, mood: 'calm & unhurried' },
+  finale: { rate: 0.75, mood: 'gentle close' },
+  portrait: { rate: 0.75, mood: 'sketching slowly' },
+};
+
+const SPEED_OPTIONS = [
+  { key: 'auto', label: 'Auto' },
+  { key: '0.75', label: '0.75×' },
+  { key: '1', label: '1×' },
+  { key: '1.25', label: '1.25×' },
+];
+
+export default function MusicPlayer({ autoPlay = false, activeSection = 'opening-letter' }) {
+  const iframeRef = useRef(null);
   const [isOpen, setIsOpen] = useState(false);
   const [hasActivated, setHasActivated] = useState(false);
   const [isAutoplayEmbed, setIsAutoplayEmbed] = useState(false);
+  const [speedMode, setSpeedMode] = useState('auto'); // 'auto' | '0.75' | '1' | '1.25'
 
+  const tempoInfo = SECTION_TEMPO[activeSection] || { rate: 1, mood: 'original pace' };
+  const targetRate = speedMode === 'auto' ? tempoInfo.rate : Number(speedMode);
+
+  const sendCommand = useCallback((func, args = []) => {
+    const win = iframeRef.current?.contentWindow;
+    if (!win) return;
+    win.postMessage(
+      JSON.stringify({ event: 'command', func, args }),
+      'https://www.youtube-nocookie.com'
+    );
+  }, []);
+
+  const applyRate = useCallback(
+    (rate) => {
+      sendCommand('setPlaybackRate', [rate]);
+    },
+    [sendCommand]
+  );
+
+  // Start playing synchronously when WelcomeGate passes autoPlay=true
   useEffect(() => {
     if (autoPlay && !hasActivated) {
       setHasActivated(true);
       setIsAutoplayEmbed(true);
     }
   }, [autoPlay, hasActivated]);
+
+  // Apply adaptive playback speed whenever the situation (section) or manual mode changes
+  useEffect(() => {
+    if (!hasActivated) return;
+    applyRate(targetRate);
+    // Re-send briefly in case the YouTube player was still buffering state
+    const retry = window.setTimeout(() => applyRate(targetRate), 450);
+    return () => window.clearTimeout(retry);
+  }, [hasActivated, targetRate, applyRate]);
+
+  // Also apply initial rate shortly after iframe loads
+  const handleIframeLoad = () => {
+    sendCommand('addEventListener', ['onStateChange']);
+    window.setTimeout(() => applyRate(targetRate), 600);
+    window.setTimeout(() => applyRate(targetRate), 1600);
+  };
 
   const handleToggle = () => {
     if (!hasActivated) {
@@ -35,9 +91,14 @@ export default function MusicPlayer({ autoPlay = false }) {
     setIsOpen((prev) => !prev);
   };
 
+  const originParam =
+    typeof window !== 'undefined'
+      ? `&origin=${encodeURIComponent(window.location.origin)}`
+      : '';
+
   const embedSrc = `https://www.youtube-nocookie.com/embed/${SONG.youtubeId}?autoplay=${
     isAutoplayEmbed ? 1 : 0
-  }&loop=1&playlist=${SONG.youtubeId}&playsinline=1&rel=0&modestbranding=1&enablejsapi=1`;
+  }&loop=1&playlist=${SONG.youtubeId}&playsinline=1&rel=0&modestbranding=1&enablejsapi=1${originParam}`;
 
   return (
     <div className="fixed safe-top-right z-40 flex flex-col items-end gap-2.5">
@@ -51,7 +112,6 @@ export default function MusicPlayer({ autoPlay = false }) {
         aria-label={isOpen ? 'Minimize music player' : 'Open music player for Chaar Kadam'}
         className="inline-flex items-center gap-2.5 rounded-full border border-[#806B5A]/22 bg-[#FFFDF8]/92 backdrop-blur-md pl-2 pr-3.5 py-1.5 text-xs text-[#4E3D31] shadow-[0_10px_26px_-10px_rgba(84,67,54,0.22)] cursor-pointer transition-colors hover:bg-[#FFF9F0]"
       >
-        {/* Miniature vinyl record */}
         <motion.span
           className="relative flex h-7 w-7 items-center justify-center rounded-full shrink-0"
           style={{
@@ -61,7 +121,12 @@ export default function MusicPlayer({ autoPlay = false }) {
           animate={hasActivated ? { rotate: 360 } : { rotate: 0 }}
           transition={
             hasActivated
-              ? { duration: 7, repeat: Infinity, ease: 'linear' }
+              ? {
+                  // Vinyl record visually spins slower/faster to match the song speed!
+                  duration: 7 / targetRate,
+                  repeat: Infinity,
+                  ease: 'linear',
+                }
               : { duration: 0.3 }
           }
           aria-hidden="true"
@@ -75,7 +140,7 @@ export default function MusicPlayer({ autoPlay = false }) {
             {SONG.title}
           </span>
           <span className="text-[10px] tracking-[0.06em] text-[#806B5A]">
-            {hasActivated ? 'tap if paused' : SONG.artist}
+            {hasActivated ? `${targetRate}× · ${speedMode === 'auto' ? tempoInfo.mood : 'custom'}` : SONG.artist}
           </span>
         </span>
 
@@ -105,7 +170,7 @@ export default function MusicPlayer({ autoPlay = false }) {
           <div className="mb-2.5 flex items-center justify-between gap-2 px-0.5">
             <div className="min-w-0">
               <p className="text-[10px] uppercase tracking-[0.2em] text-[#806B5A]/80">
-                Playing while you read
+                Playing · {speedMode === 'auto' ? tempoInfo.mood : `${targetRate}× speed`}
               </p>
               <p className="font-hand text-xl leading-tight text-[#4E3D31] truncate">
                 {SONG.title} — {SONG.artist}
@@ -123,6 +188,8 @@ export default function MusicPlayer({ autoPlay = false }) {
 
           <div className="relative overflow-hidden rounded-xl border border-[#E5D5C4] bg-[#F5ECDF] aspect-video">
             <iframe
+              ref={iframeRef}
+              onLoad={handleIframeLoad}
               className="w-full h-full"
               src={embedSrc}
               title="Chaar Kadam - Shaan & Shreya Ghoshal (PK)"
@@ -132,8 +199,32 @@ export default function MusicPlayer({ autoPlay = false }) {
             />
           </div>
 
-          <div className="mt-2.5 flex items-center justify-between px-0.5 text-[11px] text-[#806B5A]">
-            <span>On phones, tap play once if muted</span>
+          {/* Mood / Tempo control bar */}
+          <div className="mt-2.5 flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1 text-[10px] uppercase tracking-[0.14em] text-[#806B5A]">
+              <Gauge className="w-3 h-3" />
+              Tempo
+            </span>
+            <div className="flex items-center gap-1 rounded-full bg-[#F2E9DB] p-0.5 border border-[#806B5A]/12">
+              {SPEED_OPTIONS.map((opt) => (
+                <button
+                  key={opt.key}
+                  type="button"
+                  onClick={() => setSpeedMode(opt.key)}
+                  className={`rounded-full px-2 py-0.5 text-[10.5px] transition-all cursor-pointer ${
+                    speedMode === opt.key
+                      ? 'bg-[#FFFDF8] text-[#4E3D31] shadow-xs font-medium'
+                      : 'text-[#806B5A] hover:text-[#4E3D31]'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-2 flex items-center justify-between px-0.5 text-[11px] text-[#806B5A]">
+            <span>On phones, tap play once if paused</span>
             <a
               href={SONG.watchUrl}
               target="_blank"
