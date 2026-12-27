@@ -26,15 +26,31 @@ function sliceRuns(runs, limit) {
   return out;
 }
 
-function getDelay(char, nextChar, speedKey) {
+function getDelay(char, nextChar, speedKey, charIndex) {
   const s = SPEEDS[speedKey] || SPEEDS.natural;
   const base = s.min + Math.random() * s.var;
-  if (char === '\n' && nextChar === '\n') return Math.round(230 * s.punct);
-  if (char === '\n') return Math.round(150 * s.punct);
-  if (char === '.' || char === '!' || char === '?') return Math.round((160 + Math.random() * 60) * s.punct);
-  if (char === ',' || char === ':' || char === ';') return Math.round((95 + Math.random() * 40) * s.punct);
-  if (char === ' ') return Math.round((38 + Math.random() * 18) * s.punct);
-  return base;
+
+  // Quiet, tender breath before the very first letter appears
+  if (charIndex === 0) return 700;
+
+  // Slow, heartfelt pacing for "Dear Erika, ❤️" and the first sentence,
+  // gradually easing into the natural writing rhythm
+  let introMultiplier = 1;
+  if (charIndex < 20) {
+    introMultiplier = 3.2; // lingering greeting
+  } else if (charIndex < 140) {
+    const progress = (charIndex - 20) / 120; // 0 -> 1
+    introMultiplier = 2.4 - progress * 1.4; // smoothly eases 2.4x -> 1.0x
+  }
+
+  let delay = base;
+  if (char === '\n' && nextChar === '\n') delay = (charIndex < 25 ? 620 : 230) * s.punct;
+  else if (char === '\n') delay = (charIndex < 25 ? 420 : 150) * s.punct;
+  else if (char === '.' || char === '!' || char === '?') delay = (160 + Math.random() * 60) * s.punct;
+  else if (char === ',' || char === ':' || char === ';') delay = (95 + Math.random() * 40) * s.punct;
+  else if (char === ' ') delay = (38 + Math.random() * 18) * s.punct;
+
+  return Math.round(delay * (char === '\n' ? 1 : introMultiplier));
 }
 
 export default function OpeningLetter({ onContinue, started = true }) {
@@ -71,7 +87,7 @@ export default function OpeningLetter({ onContinue, started = true }) {
 
     const currentChar = fullText[charCount];
     const nextChar = fullText[charCount + 1] || '';
-    const delay = getDelay(currentChar, nextChar, speed);
+    const delay = getDelay(currentChar, nextChar, speed, charCount);
 
     timerRef.current = window.setTimeout(() => {
       setCharCount((prev) => Math.min(prev + 1, totalLen));

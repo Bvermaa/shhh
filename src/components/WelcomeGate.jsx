@@ -147,7 +147,7 @@ export default function WelcomeGate({ onEnter, onStartMusic }) {
           transition={{ duration: 0.9, delay: 0.78 }}
           className="mt-5 text-[11px] uppercase tracking-[0.18em] text-[#8A7361]/85"
         >
-          ♪ plays &ldquo;blue&rdquo; by yung kai as you enter
+          ♪ plays &ldquo;Chaar Kadam&rdquo; as you enter
         </motion.p>
       </div>
     </motion.div>

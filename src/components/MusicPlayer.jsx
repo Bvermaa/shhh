@@ -3,10 +3,10 @@ import { motion } from 'framer-motion';
 import { Music2, X, ExternalLink, Minimize2 } from 'lucide-react';
 
 const SONG = {
-  title: 'blue',
-  artist: 'yung kai',
-  youtubeId: '98zHKN-xSHk',
-  watchUrl: 'https://www.youtube.com/watch?v=98zHKN-xSHk',
+  title: 'Chaar Kadam',
+  artist: 'Shaan & Shreya Ghoshal',
+  youtubeId: 'WKbwopSXLWU',
+  watchUrl: 'https://www.youtube.com/watch?v=WKbwopSXLWU',
 };
 
 /**
@@ -48,7 +48,7 @@ export default function MusicPlayer({ autoPlay = false }) {
         whileHover={{ scale: 1.03, y: -1 }}
         whileTap={{ scale: 0.97 }}
         aria-expanded={isOpen}
-        aria-label={isOpen ? 'Minimize music player' : 'Open music player for blue by yung kai'}
+        aria-label={isOpen ? 'Minimize music player' : 'Open music player for Chaar Kadam'}
         className="inline-flex items-center gap-2.5 rounded-full border border-[#806B5A]/22 bg-[#FFFDF8]/92 backdrop-blur-md pl-2 pr-3.5 py-1.5 text-xs text-[#4E3D31] shadow-[0_10px_26px_-10px_rgba(84,67,54,0.22)] cursor-pointer transition-colors hover:bg-[#FFF9F0]"
       >
         {/* Miniature vinyl record */}
@@ -100,7 +100,7 @@ export default function MusicPlayer({ autoPlay = false }) {
             !isOpen ? 'invisible' : 'visible'
           }`}
           role="region"
-          aria-label="Music player: blue by yung kai"
+          aria-label="Music player: Chaar Kadam by Shaan and Shreya Ghoshal"
         >
           <div className="mb-2.5 flex items-center justify-between gap-2 px-0.5">
             <div className="min-w-0">
@@ -125,7 +125,7 @@ export default function MusicPlayer({ autoPlay = false }) {
             <iframe
               className="w-full h-full"
               src={embedSrc}
-              title="yung kai - blue (official audio)"
+              title="Chaar Kadam - Shaan & Shreya Ghoshal (PK)"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
               referrerPolicy="strict-origin-when-cross-origin"
               allowFullScreen
