@@ -16,14 +16,14 @@ const SONG = {
  * Note: YouTube's embed API reliably supports 0.75x, 1x, and 1.25x without distorting audio.
  */
 const SECTION_TEMPO = {
-  'opening-letter': { rate: 0.75, mood: 'soft & slow' },
+  'opening-letter': { rate: 1, mood: 'natural & calm' },
   creativity: { rate: 1, mood: 'warm & bright' },
   noticing: { rate: 1, mood: 'original pace' },
   'happiness-jar': { rate: 1, mood: 'light & playful' },
   garden: { rate: 1, mood: 'in bloom' },
-  rest: { rate: 0.75, mood: 'calm & unhurried' },
-  finale: { rate: 0.75, mood: 'gentle close' },
-  portrait: { rate: 0.75, mood: 'sketching slowly' },
+  rest: { rate: 1, mood: 'calm & unhurried' },
+  finale: { rate: 1, mood: 'gentle close' },
+  portrait: { rate: 1, mood: 'sketching softly' },
 };
 
 const SPEED_OPTIONS = [
